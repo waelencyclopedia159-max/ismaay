@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اسمعي دي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, quiet, one love note per song
+   IDEA: the flower card itself, opened on her phone
+   PICTURE: a photo of the two of them (rose drawing until photos arrive)
+   COLOUR and TYPE: blush paper, deep rose ink; Aref Ruqaa + Tajawal
+   LAYOUT: one centred card per song, big play button, the other songs below */
+:root{color-scheme:light dark;--bg:light-dark(#FBF3EF,#1E1216);--card:light-dark(#FFFFFF,#2A1A20);--ink:light-dark(#2B1A1F,#F6E9EC);--soft:light-dark(#6A4E56,#CDB3BA);--rose:light-dark(#8E2C48,#E58BA3);--line:light-dark(#E8D5D9,#4A2F37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Tajawal',sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:460px;margin:0 auto;padding:28px 18px 48px}
+.card{background:var(--card);border:1.5px solid var(--rose);border-radius:10px;padding:22px 20px 26px;text-align:center}
+.photo{width:100%;min-height:200px;border-radius:8px;overflow:hidden;background:light-dark(#F6E6EA,#3A2229);display:grid;place-items:center}
+.photo img{width:100%;height:auto;max-height:62vh;object-fit:cover;object-position:center 35%;display:block}
+.photo svg{width:42%;height:auto}
+h1{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:40px;line-height:1.15;color:var(--rose);margin:18px 0 4px;text-wrap:balance}
+.note:empty{display:none}
+.note{margin:0;color:var(--soft);font-size:17px;text-wrap:balance}
+.play{margin:22px auto 0;width:84px;height:84px;border-radius:50%;border:0;background:var(--rose);color:light-dark(#fff,#1E1216);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.play:active{transform:scale(.95)}
+.play:focus-visible,.item:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.play svg{width:34px;height:34px}
+.bar{margin:20px 4px 0;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--rose)}
+.time{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:6px 4px 0;direction:ltr}
+.more{margin-top:34px}
+.more h2{font-family:'Aref Ruqaa',serif;font-weight:400;font-size:26px;color:var(--rose);margin:0 0 12px;text-align:center}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.item .dot{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--rose);display:grid;place-items:center;color:var(--rose)}
+.item .dot{font-weight:700;font-size:15px}
+.item.on{border-color:var(--rose);background:light-dark(#FBEFF2,#3A2229)}
+.item.on .dot{background:var(--rose);color:light-dark(#fff,#1E1216)}
+.item b{display:block;font-weight:700;font-size:16px}
+.item span{display:block;font-size:14px;color:var(--soft)}
+.sign{font-family:'Aref Ruqaa',serif;font-size:30px;color:var(--rose);text-align:center;margin-top:30px}
+@media (prefers-reduced-motion:reduce){.play{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="card" aria-live="polite">
+<div class="photo" id="photo"></div>
+<h1 id="title">حقك عليّا</h1>
+<p class="note" id="note">في كام حاجة عاوز أقولهالك… اختاري أغنية واسمعي</p>
+<button class="play" id="play" type="button" aria-label="تشغيل"></button>
+<div class="bar" aria-hidden="true"><i id="fill"></i></div>
+<div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+</section>
+<section class="more">
+<h2>كلام معرفتش أقوله</h2>
+<div class="list" id="list"></div>
+</section>
+<div class="sign">بحبك</div>
+</main>
+<audio id="audio" preload="metadata"></audio>
+<script>
+{
+const songs=[
+{id:'hamaki',src:'hamaki.mp3',img:'hamaki.jpg',title:'تعبت في بعدي عنك',note:'حالي من وقتها',who:'حماقي · بعدنا ليه'},
+{id:'wala3ash',src:'wala3ash.mp3',img:'wala3ash.jpg',title:'ولا عاش ولا كان',note:'بأحسن أوصاف ربي مسوّيها',who:'تووليت · ولا عاش ولا كان'},
+{id:'tamenny',src:'tamenny.mp3',img:'tamenny.jpg',title:'طمني وقولي هتجيني',note:'قلبي مستني ردّك',who:'عمرو دياب · طمني'},
+{id:'menghir',src:'menghir.mp3',img:'menghir.jpg',title:'متسأليش… غيرك مفيش',note:'لما الكلام بيخوني… دي بتكمّل',who:'تووليت · من غير كلام'},
+{id:'badla',src:'badla.mp3',img:'badla.jpg',title:'البدلة والفستان',note:'لا نسيت… ولا بتنسي',who:'أبو الهوى · البدلة والفستان'}
+];
+const $=id=>document.getElementById(id);
+const audio=$('audio'),playBtn=$('play');
+const icoPlay='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+const icoPause='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+const icoSmall='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+const rose='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--rose)" aria-hidden="true"><path d="M24 20c-4 0-7-3-7-7 0-3 2-6 5-7 1 2 2 3 2 3s1-1 2-3c3 1 5 4 5 7 0 4-3 7-7 7z"/><path d="M21 10c1 2 2 4 3 5 1-1 2-3 3-5"/><path d="M24 20v22"/><path d="M24 32c-3-1-7-1-9 2 3 2 7 1 9-2z"/><path d="M24 28c3-1 7-1 9 2-3 2-7 1-9-2z"/></svg>';
+let cur=null;
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function setPhoto(img){const p=$('photo');p.innerHTML='';if(img){const i=document.createElement('img');i.src=img;i.alt='';p.appendChild(i)}else p.innerHTML=rose}
+function renderList(){
+$('list').innerHTML=songs.map((s,i)=>'<button class="item'+(cur&&s.id===cur.id?' on':'')+'" type="button" data-id="'+s.id+'"'+(cur&&s.id===cur.id?' aria-current="true"':'')+'><span class="dot">'+(i+1)+'</span><span><b></b></span></button>').join('');
+[...$('list').children].forEach((b,i)=>{const s=songs[i];b.querySelector('b').textContent=s.note;b.addEventListener('click',()=>select(s.id,true))});
+}
+function select(id,autoplay){
+const s=songs.find(x=>x.id===id);
+audio.pause();
+if(!s){cur=null;setPhoto('');$('title').textContent='حقك عليّا';$('note').textContent='في كام حاجة عاوز أقولهالك… اختاري أغنية واسمعي';audio.removeAttribute('src');playBtn.hidden=true;document.querySelector('.bar').hidden=true;document.querySelector('.time').hidden=true;renderList();return}
+cur=s;playBtn.hidden=false;document.querySelector('.bar').hidden=false;document.querySelector('.time').hidden=false;
+setPhoto(s.img);$('title').textContent=s.note;$('note').textContent='';
+audio.src=s.src;$('fill').style.width='0';$('cur').textContent='0:00';$('dur').textContent='0:00';
+setIcon();renderList();if(autoplay)window.scrollTo({top:0,behavior:'smooth'});
+if(autoplay)audio.play().catch(()=>{});
+}
+function setIcon(){const on=!audio.paused;playBtn.innerHTML=on?icoPause:icoPlay;playBtn.setAttribute('aria-label',on?'إيقاف':'تشغيل')}
+playBtn.addEventListener('click',()=>{if(!cur)return;if(audio.paused)audio.play().catch(()=>{});else audio.pause()});
+audio.addEventListener('play',setIcon);audio.addEventListener('pause',setIcon);audio.addEventListener('ended',()=>{setIcon();const i=songs.indexOf(cur);if(i<songs.length-1)select(songs[i+1].id,true)});
+audio.addEventListener('loadedmetadata',()=>{$('dur').textContent=fmt(audio.duration)});
+audio.addEventListener('timeupdate',()=>{$('cur').textContent=fmt(audio.currentTime);if(audio.duration)$('fill').style.width=(audio.currentTime/audio.duration*100)+'%'});
+
+select(songs.some(x=>x.id===location.hash.slice(1))?location.hash.slice(1):songs[0].id,false);
+}
+</script>
+</body>
+</html>
